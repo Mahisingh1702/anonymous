@@ -1,4 +1,1 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 57a1f0472c412b7b27ba17d351466be587d43ce3
+this is a readme section
