@@ -22,6 +22,8 @@ export async function POST(request: Request) {
         { status: 400 },
       );
     }
+    //same username wala koi aur unverified user ho to hatao (unique error se bachne ke liye)
+    await UserModel.deleteMany({ username, isVerified: false, email: { $ne: email } });
 
     //IF NOT then check username with email
     const existingUserByEmail = await UserModel.findOne({ email });
@@ -42,6 +44,7 @@ export async function POST(request: Request) {
       //If not verified -> re-generate the password and send verification code
       else {
         const hashedPassword = await bcrypt.hash(password, 10);
+        existingUserByEmail.username = username;
         existingUserByEmail.password = hashedPassword;
         existingUserByEmail.verifyCode = verifyCode;
         existingUserByEmail.verifyCodeExpiry = new Date(Date.now() + 3600000); //1 hour

@@ -29,8 +29,14 @@ export async function GET(request: Request) {
 
   try {
     const user = await UserModel.aggregate([
-      { $match: { id: userId } }, //1. match the user
-      { $unwind: "$messages" }, //2. covert the array msg in multiple objects easy to sort
+      { $match: { _id: userId } }, //1. match the user
+      //2. covert the array msg in multiple objects easy to sort
+      {
+        $unwind: {
+          path: "$messages",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
       { $sort: { "messages.createdAt": -1 } }, //3. sort on the basis of when its created
       { $group: { _id: "$_id", messages: { $push: "$messages" } } }, //4. group the messages of the id
     ]);
@@ -38,22 +44,23 @@ export async function GET(request: Request) {
     if (!user || user.length === 0) {
       return Response.json(
         {
-          success: false,
-          message: "Not Found",
+          success: true,
+          message: "No messages found",
+          messages: [],
         },
-        { status: 401 },
+        { status: 200 },
       );
     }
 
     return Response.json(
       {
         success: true,
-        messages: user[0].messages,  //AP return in array
+        messages: user[0].messages, //AP return in array
       },
       { status: 200 },
     );
   } catch (error) {
-    console.log("An Unexpected error occured:", error)
+    console.log("An Unexpected error occured:", error);
     return Response.json(
       {
         success: false,
